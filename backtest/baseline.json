@@ -1,0 +1,6 @@
+{
+  "balanced": {
+    "ndcg3": 0.6908733673825171,
+    "factCoverage": 1
+  }
+}

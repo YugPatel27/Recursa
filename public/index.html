@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RECURSA · free research agent</title>
+  <meta name="description" content="Free recursive, self-healing research agent with cited, verified reports.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>🔁 RECURSA</h1>
+      <p class="muted">Free research agent. Tell me what to research. I'll confirm your output standards first, then research, then verify the report.</p>
+    </header>
+
+    <p id="mode" class="card muted" hidden></p>
+
+    <section class="card" id="start">
+      <label for="q">What do you want researched?</label>
+      <input id="q" type="text" maxlength="300" placeholder="e.g. Compare vector databases for RAG" autocomplete="off">
+      <details>
+        <summary>Access key (only if the site owner set one)</summary>
+        <input id="key" type="password" autocomplete="off" placeholder="access key">
+      </details>
+      <div class="row"><button id="go" type="button">Start</button><button id="reset" type="button" class="secondary">Start over</button></div>
+    </section>
+
+    <p id="status" class="muted" role="status" aria-live="polite"></p>
+    <section id="interview" aria-live="polite"></section>
+
+    <section id="results" hidden>
+      <div class="row between">
+        <h2>Result</h2>
+        <span id="badge" class="badge"></span>
+      </div>
+      <p class="muted" id="meta"></p>
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="report" aria-selected="true">Report</button>
+        <button type="button" role="tab" data-tab="sources" aria-selected="false">Sources</button>
+        <button type="button" role="tab" data-tab="verification" aria-selected="false">Verification</button>
+        <button type="button" role="tab" data-tab="events" aria-selected="false">Decisions &amp; healing</button>
+      </nav>
+      <div class="card panel" data-panel="report"></div>
+      <div class="card panel" data-panel="sources" hidden></div>
+      <div class="card panel" data-panel="verification" hidden></div>
+      <div class="card panel" data-panel="events" hidden></div>
+      <div class="row">
+        <button type="button" id="different" title="Run again, skipping every source you've already seen">🔄 Find different sources</button>
+        <button type="button" id="copy" class="secondary">Copy</button>
+        <button type="button" id="download" class="secondary">Download</button>
+      </div>
+    </section>
+  </main>
+  <script src="/md.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

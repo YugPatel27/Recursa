@@ -1,0 +1,30 @@
+{
+  "name": "recursa",
+  "version": "0.2.0",
+  "description": "Free, recursive, self-healing research agent. Zero paid APIs. Vercel Hobby deployable.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "tsx src/server.ts --open",
+    "dev:offline": "tsx src/server.ts --offline --open",
+    "dev:watch": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "backtest": "tsx backtest/run.ts",
+    "snapshot": "tsx backtest/snapshot.ts",
+    "load": "tsx scripts/load.ts",
+    "research": "tsx src/cli.ts research",
+    "demo": "tsx src/cli.ts research \"vector databases for RAG\" --offline --yes --verbose",
+    "verify": "npm run typecheck && npm test && npm run backtest && npm run load -- --requests 200"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^20.14.0",
+    "jsdom": "^31.0.1",
+    "tsx": "^4.19.0",
+    "typescript": "^5.5.0"
+  }
+}

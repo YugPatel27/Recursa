@@ -1,0 +1,27 @@
+:root{color-scheme:light dark;--bg:#f7f7f8;--fg:#18181b;--card:#fff;--bd:#d9d9de;--ac:#2563eb;--ok:#15803d;--bad:#b91c1c;--warn:#b45309;--mut:#6b7280}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#ececf1;--card:#1b1b1f;--bd:#34343b;--ac:#6ea8ff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--mut:#9ca3af}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{margin:.2em 0}h2{margin:.2em 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:12px 0}
+label{display:block;font-weight:600;margin:10px 0 4px;white-space:pre-wrap}
+input,select,button{font:inherit;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg);max-width:100%}
+input[type=text],input[type=password],select{width:100%}
+button{background:var(--ac);color:#fff;border:0;cursor:pointer;font-weight:600}
+button.secondary{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.between{justify-content:space-between}
+.muted{color:var(--mut);font-size:14px}.error{color:var(--bad)}
+.errors{background:color-mix(in srgb,var(--bad) 12%,transparent);border:1px solid var(--bad);border-radius:8px;padding:8px 8px 8px 28px;margin:8px 0}
+.badge{padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;border:1px solid var(--bd)}
+.badge.ok{color:var(--ok);border-color:var(--ok)}.badge.bad{color:var(--bad);border-color:var(--bad)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+.tabs button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.panel{overflow-x:auto}.panel pre{white-space:pre-wrap;word-break:break-word}
+.panel table{border-collapse:collapse;width:100%}.panel th,.panel td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top;font-size:14px}
+.panel a{color:var(--ac);word-break:break-word}
+.custom{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:8px}
+.custom label{font-weight:500;font-size:13px;margin:0}
+.check-ok{color:var(--ok)}.check-bad{color:var(--bad)}.check-warn{color:var(--warn)}
+meter{width:80px;height:10px}
