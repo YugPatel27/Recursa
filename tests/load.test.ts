@@ -97,3 +97,27 @@ test('HTTP LOAD: real server, 200 requests @ concurrency 25, plus health & stati
   assert.equal(fail, 0); assert.equal(ok, 200); assert.ok(hs.every(s => s === 200)); assert.equal(asset.status, 200);
   assert.ok(pct(lat, .95) < 5000);
 });
+
+test('CODE HTTP LOAD/CRASH: concurrent builds survive provider exceptions and server stays responsive', async () => {
+  const codeLLM = { name: 'load-test-model', async complete(prompt: string) {
+    if (prompt.includes('FORCE_PROVIDER_FAILURE')) throw new Error('simulated model failure');
+    return '## Suggested change\n\n```ts\nexport const ready = true;\n```';
+  } };
+  const server = createServer(ENV, deps(), codeLLM);
+  await new Promise<void>(resolve => server.listen(0, resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const send = (prompt: string) => fetch(`${base}/api/code`, {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'build', prompt }),
+  });
+  try {
+    const responses = await Promise.all(Array.from({ length: 100 }, (_, i) => send(`Build feature ${i}`)));
+    assert.ok(responses.every(response => response.status === 200), 'all concurrent build requests should succeed');
+    await Promise.all(responses.map(response => response.arrayBuffer()));
+    const failed = await send('FORCE_PROVIDER_FAILURE');
+    assert.equal(failed.status, 502, 'provider exceptions should become an API error, not crash the server');
+    assert.equal((await fetch(`${base}/api/health`)).status, 200, 'server should remain responsive after provider failure');
+    assert.equal((await send('Build after failure')).status, 200, 'later build requests should still succeed');
+  } finally {
+    await new Promise<void>(resolve => server.close(() => resolve()));
+  }
+});

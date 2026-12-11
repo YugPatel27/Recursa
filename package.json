@@ -1,7 +1,7 @@
 {
   "name": "recursa",
   "version": "0.2.0",
-  "description": "Free, recursive, self-healing research agent. Zero paid APIs. Vercel Hobby deployable.",
+  "description": "Free-model project builder and code reviewer with optional cited research.",
   "license": "MIT",
   "engines": {
     "node": ">=20"

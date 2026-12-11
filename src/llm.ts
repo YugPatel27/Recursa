@@ -17,10 +17,10 @@ export function ollama(url: string, model: string, fetchFn: FetchFn = fetch): LL
   } };
 }
 
-/** Any OpenAI-compatible endpoint (Groq, OpenRouter ":free" models, Gemini's compat endpoint, LM Studio, ...). */
-export function openaiCompatible(baseUrl: string, apiKey: string, model: string, fetchFn: FetchFn = fetch): LLM {
-  return { name: `openai-compat:${model}`, async complete(prompt) {
-    const j = await post(fetchFn, `${baseUrl.replace(/\/$/, '')}/chat/completions`,
+/** Fixed OpenRouter endpoint; configured callers only accept models explicitly marked free. */
+function openrouter(apiKey: string, model: string, fetchFn: FetchFn = fetch): LLM {
+  return { name: `openrouter:${model}`, async complete(prompt) {
+    const j = await post(fetchFn, 'https://openrouter.ai/api/v1/chat/completions',
       { model, temperature: 0.2, messages: [{ role: 'user', content: prompt }] }, { authorization: `Bearer ${apiKey}` });
     return String(j.choices?.[0]?.message?.content ?? '');
   } };
@@ -30,9 +30,29 @@ export function openaiCompatible(baseUrl: string, apiKey: string, model: string,
 export function makeLLM(env: Record<string, string | undefined>, fetchFn: FetchFn = fetch): LLM | null {
   switch ((env.LLM_PROVIDER ?? 'none').toLowerCase()) {
     case 'ollama': return ollama(env.OLLAMA_URL ?? 'http://localhost:11434', env.OLLAMA_MODEL ?? 'llama3.2', fetchFn);
-    case 'openai':
-      if (!env.LLM_BASE_URL || !env.LLM_API_KEY || !env.LLM_MODEL) throw new Error('LLM_PROVIDER=openai needs LLM_BASE_URL, LLM_API_KEY and LLM_MODEL');
-      return openaiCompatible(env.LLM_BASE_URL, env.LLM_API_KEY, env.LLM_MODEL, fetchFn);
+    case 'openrouter': {
+      const model = env.LLM_MODEL ?? '';
+      if (!env.OPENROUTER_API_KEY) throw new Error('LLM_PROVIDER=openrouter needs OPENROUTER_API_KEY');
+      if (!/^[\w.-]+\/[\w.-]+:free$/.test(model)) throw new Error('LLM_MODEL must be a free model ending in :free');
+      return openrouter(env.OPENROUTER_API_KEY, model, fetchFn);
+    }
     default: return null;
+  }
+}
+
+/** Project assistance only uses local Ollama or explicitly free-tagged OpenRouter models. */
+export function makeCodeLLM(env: Record<string, string | undefined>, fetchFn: FetchFn = fetch): LLM | null {
+  switch ((env.CODE_LLM_PROVIDER ?? 'ollama').toLowerCase()) {
+    case 'none': return null;
+    case 'ollama':
+      return ollama(env.CODE_OLLAMA_URL ?? env.OLLAMA_URL ?? 'http://localhost:11434',
+        env.CODE_OLLAMA_MODEL ?? 'qwen2.5-coder:7b', fetchFn);
+    case 'openrouter': {
+      const model = env.CODE_OPENROUTER_MODEL ?? '';
+      if (!env.OPENROUTER_API_KEY) throw new Error('CODE_LLM_PROVIDER=openrouter needs OPENROUTER_API_KEY');
+      if (!/^[\w.-]+\/[\w.-]+:free$/.test(model)) throw new Error('CODE_OPENROUTER_MODEL must be a free model ending in :free');
+      return openrouter(env.OPENROUTER_API_KEY, model, fetchFn);
+    }
+    default: throw new Error('CODE_LLM_PROVIDER must be ollama, openrouter, or none');
   }
 }

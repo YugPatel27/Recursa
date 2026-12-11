@@ -4,7 +4,8 @@ import { research } from './agent';
 import { buildDeps } from './config';
 import { checkAccess, clientKey, readJsonBody } from './http';
 import { RateLimiter } from './ratelimit';
-import { makeLLM } from './llm';
+import { makeCodeLLM, makeLLM } from './llm';
+import { generateCodeAssistantResponse, validateCodeRequest } from './code-assistant';
 import { Deps } from './types';
 import { VERSION } from './version';
 
@@ -58,6 +59,31 @@ export async function handleResearch(req: Request, env: Env = process.env, deps?
     stats: report.stats, conflicts: report.conflicts, events: report.events, verification: report.verification,
     findings: report.findings.map(f => ({ title: f.title, url: f.url, provider: f.provider, date: f.date ?? null, score: +f.score.toFixed(3), signals: f.signals })),
   });
+}
+
+export async function handleCode(req: Request, env: Env = process.env, codeLLM?: Deps['llm']): Promise<Response> {
+  const denied = checkAccess(req, env); if (denied) return denied;
+  const slow = limited(req, env, 'code', 10); if (slow) return slow;
+  const body = await readJsonBody(req); if (!body.ok) return body.res;
+  const input = validateCodeRequest(body.json);
+  if (!input.ok) return Response.json({ error: input.error }, { status: 400 });
+  let llm: Deps['llm'];
+  try { llm = codeLLM === undefined ? makeCodeLLM(env) : codeLLM; }
+  catch (e: any) { return Response.json({ error: String(e?.message ?? e) }, { status: 503 }); }
+  if (!llm) return Response.json({ error: 'Code assistant is disabled. Configure local Ollama or an OpenRouter model ending in :free.' }, { status: 503 });
+  try {
+    const output = await generateCodeAssistantResponse(llm, input.mode, input.prompt, input.code);
+    if (!output.trim()) return Response.json({ error: 'The configured free model returned an empty response. Try again.' }, { status: 502 });
+    return Response.json({ mode: input.mode, model: llm.name, output });
+  } catch (e: any) {
+    if (llm.name.startsWith('ollama:')) {
+      const model = llm.name.slice('ollama:'.length);
+      return Response.json({
+        error: `Ollama request failed for "${model}". Make sure the configured Ollama server is running and the model is installed (ollama pull ${model}), then retry.`,
+      }, { status: 503 });
+    }
+    return Response.json({ error: `Code assistant request failed: ${String(e?.message ?? e)}` }, { status: 502 });
+  }
 }
 
 export function handleHealth(env: Env = process.env): Response {

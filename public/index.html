@@ -3,54 +3,124 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>RECURSA · free research agent</title>
-  <meta name="description" content="Free recursive, self-healing research agent with cited, verified reports.">
+  <title>RECURSA · free project builder &amp; code reviewer</title>
+  <meta name="description" content="Build and review your project with local or free AI models.">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <main>
-    <header>
-      <h1>🔁 RECURSA</h1>
-      <p class="muted">Free research agent. Tell me what to research. I'll confirm your output standards first, then research, then verify the report.</p>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="RECURSA home">
+        <span class="brand-mark" aria-hidden="true">r</span>
+        <span>recursa<span class="brand-period">.</span></span>
+      </a>
+      <div class="local-badge"><span class="status-dot"></span><span>FREE MODELS</span><span class="badge-divider"></span><span>LOCAL FIRST</span></div>
     </header>
 
-    <p id="mode" class="card muted" hidden></p>
-
-    <section class="card" id="start">
-      <label for="q">What do you want researched?</label>
-      <input id="q" type="text" maxlength="300" placeholder="e.g. Compare vector databases for RAG" autocomplete="off">
-      <details>
-        <summary>Access key (only if the site owner set one)</summary>
-        <input id="key" type="password" autocomplete="off" placeholder="access key">
-      </details>
-      <div class="row"><button id="go" type="button">Start</button><button id="reset" type="button" class="secondary">Start over</button></div>
+    <section class="hero">
+      <p class="eyebrow"><span class="eyebrow-line"></span>YOUR AI PROJECT PARTNER</p>
+      <h1>Turn your idea<br>into <span>working code.</span></h1>
+      <p class="hero-copy">Build one step at a time. Get a thoughtful review. Learn as you go — your project stays yours.</p>
     </section>
 
-    <p id="status" class="muted" role="status" aria-live="polite"></p>
-    <section id="interview" aria-live="polite"></section>
+    <div class="workspace">
+      <section class="card editor" id="start">
+        <div class="section-heading">
+          <div>
+            <p class="step-label">01 <span>·</span> START HERE</p>
+            <h2>What would you like to do?</h2>
+          </div>
+          <span class="no-interview">No lengthy setup</span>
+        </div>
 
-    <section id="results" hidden>
-      <div class="row between">
-        <h2>Result</h2>
-        <span id="badge" class="badge"></span>
-      </div>
-      <p class="muted" id="meta"></p>
-      <nav class="tabs" role="tablist">
-        <button type="button" role="tab" data-tab="report" aria-selected="true">Report</button>
-        <button type="button" role="tab" data-tab="sources" aria-selected="false">Sources</button>
-        <button type="button" role="tab" data-tab="verification" aria-selected="false">Verification</button>
-        <button type="button" role="tab" data-tab="events" aria-selected="false">Decisions &amp; healing</button>
-      </nav>
-      <div class="card panel" data-panel="report"></div>
-      <div class="card panel" data-panel="sources" hidden></div>
-      <div class="card panel" data-panel="verification" hidden></div>
-      <div class="card panel" data-panel="events" hidden></div>
-      <div class="row">
-        <button type="button" id="different" title="Run again, skipping every source you've already seen">🔄 Find different sources</button>
-        <button type="button" id="copy" class="secondary">Copy</button>
-        <button type="button" id="download" class="secondary">Download</button>
-      </div>
-    </section>
+        <nav class="modes" aria-label="Assistant mode">
+          <button type="button" class="mode-button" data-mode="build" aria-pressed="true">
+            <span class="mode-icon build-icon" aria-hidden="true">✦</span>
+            <span class="mode-copy"><strong>Build</strong><small>Make something new</small></span>
+          </button>
+          <button type="button" class="mode-button" data-mode="review" aria-pressed="false">
+            <span class="mode-icon review-icon" aria-hidden="true">⌕</span>
+            <span class="mode-copy"><strong>Review</strong><small>Improve what you have</small></span>
+          </button>
+        </nav>
+
+        <label id="prompt-label" for="prompt">What are you building?</label>
+        <textarea id="prompt" maxlength="8000" rows="4" placeholder="Describe a feature or project. Include the language or framework if you know it."></textarea>
+        <p class="field-hint" id="prompt-hint">A sentence or two is plenty. You can refine the result together.</p>
+
+        <div id="build-context" class="context-block">
+          <label for="context">Project context <span class="optional">(optional)</span></label>
+          <textarea id="context" maxlength="10000" rows="4" placeholder="Paste relevant files, code, or an error message so suggestions fit your project."></textarea>
+          <p class="field-hint">Share only what helps. Never include passwords or API keys.</p>
+        </div>
+
+        <div id="review-code" class="context-block" hidden>
+          <label for="code">Code to review</label>
+          <textarea id="code" maxlength="10000" rows="8" placeholder="Paste a function, file, or diff. Remove secrets and private data first."></textarea>
+          <p class="field-hint">Specific questions are optional — a general review works too.</p>
+        </div>
+
+        <div class="form-footer">
+          <div class="advanced-settings">
+            <details>
+              <summary><span class="settings-icon" aria-hidden="true">⚙</span>Model setup &amp; privacy</summary>
+              <div class="details-content">
+                <p>Recommended: install Ollama, then run <code>ollama pull qwen2.5-coder:7b</code>. RECURSA uses this model locally by default; your project text stays on your device.</p>
+                <p>For a hosted free model, configure OpenRouter in <code>.env.local</code> with <code>CODE_LLM_PROVIDER=openrouter</code>, an API key, and a model ID ending in <code>:free</code>. Paid model IDs are rejected. Hosted providers receive submitted code; remove secrets first.</p>
+                <p>Copy <code>.env.example</code> to <code>.env.local</code> to configure the assistant. Set <code>ACCESS_KEY</code> if your deployment is public.</p>
+              </div>
+            </details>
+            <details>
+              <summary><span class="settings-icon" aria-hidden="true">⌑</span>Access key</summary>
+              <div class="details-content">
+                <p>Only needed if the site owner has protected this deployment.</p>
+                <input id="key" type="password" autocomplete="off" placeholder="Enter access key">
+              </div>
+            </details>
+          </div>
+          <div class="action-row">
+            <button id="reset" type="button" class="clear-button">Clear</button>
+            <button id="go" type="button" class="primary-button"><span id="go-label">Build with me</span><span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="guide">
+        <div class="guide-card">
+          <div class="guide-orbit" aria-hidden="true"><span></span><i></i></div>
+          <p class="guide-kicker">SMALL STEPS. REAL PROGRESS.</p>
+          <h2>Make it yours,<br>line by line.</h2>
+          <p class="guide-copy">Get practical code and clear explanations, then choose what to use in your project.</p>
+          <div class="guide-steps">
+            <div class="guide-step"><span>01</span><p>Describe what you need</p><b>✓</b></div>
+            <div class="guide-step"><span>02</span><p>Review the suggested changes</p><b>✓</b></div>
+            <div class="guide-step"><span>03</span><p>Build and learn at your pace</p><b>↗</b></div>
+          </div>
+          <div class="guide-foot"><span class="guide-foot-icon">⌘</span><span>No paid models. No project upload.</span></div>
+        </div>
+        <div class="privacy-note">
+          <span class="privacy-icon" aria-hidden="true">◉</span>
+          <p><strong>Your code, your call.</strong><br>Local Ollama keeps your code on your device. Hosted models receive only what you submit.</p>
+        </div>
+      </aside>
+
+      <p id="status" class="status-message muted" role="status" aria-live="polite"></p>
+      <section id="result" class="card result-card" hidden>
+        <div class="result-heading">
+          <div>
+            <p class="step-label">02 <span>·</span> YOUR RESPONSE</p>
+            <h2 id="result-title">Assistant response</h2>
+          </div>
+          <span id="model" class="model-badge"></span>
+        </div>
+        <div id="output" class="panel"></div>
+        <div class="result-footer">
+          <span class="result-note">Review suggestions before using them in your project.</span>
+          <button type="button" id="copy" class="copy-button"><span aria-hidden="true">▣</span> Copy response</button>
+        </div>
+      </section>
+    </div>
+    <footer><span>RECURSA</span><span>Build thoughtfully. Learn by doing.</span></footer>
   </main>
   <script src="/md.js"></script>
   <script src="/app.js"></script>

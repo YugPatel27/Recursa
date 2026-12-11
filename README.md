@@ -1,15 +1,16 @@
-# 🔁 RECURSA: Free, Recursive, Self-Healing Research Agent
+# 🔁 RECURSA: Free-Model Project Builder & Code Reviewer
 
-> Ask a question in the browser (or terminal). RECURSA first **asks you for your output standards and your ranking formula**, then researches with multiple search patterns, recurses into gaps, heals its own errors, and returns a **cited report that is independently verified**. **$0 to build, test, deploy and run.**
+> Build your project one feature at a time with a coding partner that explains its proposed changes, or paste code for a focused review. Uses local Ollama by default, or a hosted OpenRouter model explicitly marked `:free`. No paid model route is supported by the code assistant.
 
-![tests](https://img.shields.io/badge/tests-100%20passing-brightgreen) ![cost](https://img.shields.io/badge/cost-%240-blue) ![deps](https://img.shields.io/badge/runtime%20deps-0-blue) ![deploy](https://img.shields.io/badge/deploy-Vercel%20Hobby-black) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-102%20passing-brightgreen) ![cost](https://img.shields.io/badge/cost-%240-blue) ![deps](https://img.shields.io/badge/runtime%20deps-0-blue) ![deploy](https://img.shields.io/badge/deploy-Vercel%20Hobby-black) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 ## Run the frontend (one command)
 
 ```bash
 npm install
-npm run dev            # LIVE mode: opens http://localhost:3000, researches any topic using free public APIs
-npm run dev:offline    # OFFLINE demo: no internet at all; pre-filled with "vector databases for RAG"
+ollama pull qwen2.5-coder:7b  # install Ollama first if needed; one-time model download
+npm run dev            # opens http://127.0.0.1:3000 for build/review
+npm run dev:offline    # offline research demo; code requests need a configured model
 ```
 
 - Your browser opens automatically. If it doesn't, open the **URL printed in the terminal**. Press `Ctrl+C` to stop.
@@ -28,13 +29,14 @@ npm run dev:offline    # OFFLINE demo: no internet at all; pre-filled with "vect
 | `npm run snapshot -- "question"` | Records live results so you can label them and backtest on **real** data |
 | `npm run research -- "question"` | Interactive terminal mode |
 
-## What you get in the frontend
+## Build and review in the browser
 
-1. **Type a question** → the app interviews you (≤3 questions per turn): audience, format, length, citation style, sources, recency, conflict policy, **ranking formula**, thoroughness, then a **confirm** step.
-2. **Ranking formula:** pick a profile or enter your own five weights (`0.4,0.3,0.2,0.1,0` or `40,30,20,10,0`). A live sum check blocks the button until they add up to 1. The server re-validates and explains any rejection.
-3. **Result tabs:** Report · Sources (score bars and each signal) · **Verification** (15 checks) · Decisions & healing log.
-4. **🔄 Find different sources:** re-runs the same question while skipping everything you've already seen.
-5. Copy / Download (`.md` or `.json`). The access key is never stored.
+- **Build:** describe a feature, optionally paste relevant project files or an error, and get file-by-file code, setup steps, and focused tests.
+- **Review:** paste a code snippet and get prioritized actionable findings with fixes.
+- No multi-step interview or project upload. You choose what context to share; responses never claim to edit files or run tests.
+- **Free model setup:** local Ollama is the default (`qwen2.5-coder:7b`). For a hosted free model, configure OpenRouter and select a model ID ending in `:free`. The server rejects other model IDs and uses a fixed OpenRouter URL.
+- Project code sent to Ollama stays local. A hosted provider receives submitted code; remove secrets and private data first.
+- The previous cited research engine remains available through its API and CLI, but the main UI is now for building and reviewing projects.
 
 ## The scoring formula (asked, validated, shown)
 
@@ -102,9 +104,9 @@ vercel --prod
 ```
 
 - **Frontend:** static files in `public/` (no inline scripts/styles, so the strict CSP works).
-- **Backend:** `api/clarify.ts`, `api/research.ts`, `api/health.ts`: thin Web-standard handlers over `src/handlers.ts`.
+- **Backend:** `api/code.ts`, `api/clarify.ts`, `api/research.ts`, `api/health.ts`: thin Web-standard handlers over `src/handlers.ts`.
 - **Config:** `vercel.json` (functions with `maxDuration` 30/10/5 s, security headers, `no-store` on the API).
-- **Env vars (all optional):** `ACCESS_KEY` (recommended for public deployments), `RATE_LIMIT_PER_MIN`, `SEARCH_PROVIDERS`, `LLM_PROVIDER` (+ Ollama / OpenAI-compatible settings). See `.env.example`.
+- **Env vars (all optional):** `ACCESS_KEY` (recommended for public deployments), `RATE_LIMIT_PER_MIN`, `CODE_LLM_PROVIDER`, `CODE_OLLAMA_MODEL`, `CODE_OPENROUTER_MODEL` (must end in `:free`), and `OPENROUTER_API_KEY`. Research supports Ollama or free-tagged OpenRouter models. See `.env.example`.
 - After deploying: `curl https://<app>/api/health`, open the site, run one question, then `npm run load -- --url https://<app> --requests 20 --concurrency 3`.
 - A deploy-readiness test statically checks: every function configured, only `src/handlers` imported, **nothing reachable from `api/` uses `fs`/`readline`/CLI**, CSP has no `unsafe-inline`, no secrets in `.env.example`, zero runtime dependencies.
 
@@ -112,9 +114,9 @@ vercel --prod
 
 ## Free stack
 
-Search: Wikipedia, Hacker News (Algolia), arXiv (no keys; arXiv adapter self-throttles to ~1 request / 3 s). LLM: **optional**, default none (extractive mode); Ollama (local) or any OpenAI-compatible free tier. State: none (stateless; the client holds the draft contract). Hosting: Vercel Hobby (personal use; check current terms). Tests: Node's built-in runner, `tsx`, `jsdom` (dev only).
+Search: Wikipedia, Hacker News (Algolia), arXiv (no keys; arXiv adapter self-throttles to ~1 request / 3 s). Code assistant: local Ollama by default, or a free-tagged OpenRouter model; paid model IDs are rejected. Research LLM: optional, Ollama or free-tagged OpenRouter. State: none. Hosting: Vercel Hobby (personal use; check current terms). Tests: Node's built-in runner, `tsx`, `jsdom` (dev only).
 
-## How it works
+## Research engine
 
 ```
 CLARIFY (incl. formula) → PLAN → SEARCH (parallel, deadline-bounded) → EVALUATE → gaps? → RECURSE (new pattern)
@@ -123,7 +125,7 @@ CLARIFY (incl. formula) → PLAN → SEARCH (parallel, deadline-bounded) → EVA
               CONFLICTS → DIVERSIFY → SYNTHESIZE → VERIFY → report + verification + healing log
 ```
 
-Self-healing: backoff + jitter (fatal 4xx not retried), query rewrite on empty results, per-run circuit breakers, per-call deadline racing, LLM JSON repair then heuristic fallback, LLM text without valid citations dropped, graceful degradation to a report even when everything fails. It heals runtime behaviour only, never its own code.
+The research engine remains available separately from the build/review UI. Its clarification API still supports customized research contracts.
 
 ## Structure
 

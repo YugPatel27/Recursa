@@ -3,6 +3,7 @@
   "functions": {
     "api/research.ts": { "maxDuration": 30 },
     "api/clarify.ts": { "maxDuration": 10 },
+    "api/code.ts": { "maxDuration": 30 },
     "api/health.ts": { "maxDuration": 5 }
   },
   "headers": [

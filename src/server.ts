@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { exec } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
-import { handleClarify, handleHealth, handleResearch } from './handlers';
+import { handleClarify, handleHealth, handleResearch, handleCode } from './handlers';
 import { loadEnvFiles } from './loadenv';
 import { buildDeps } from './config';
 import { Deps } from './types';
@@ -27,7 +27,7 @@ async function nodeBody(req: http.IncomingMessage, cap: number): Promise<Buffer>
   return Buffer.concat(chunks);
 }
 
-export function createServer(env: Record<string, string | undefined> = process.env, deps?: Deps): http.Server {
+export function createServer(env: Record<string, string | undefined> = process.env, deps?: Deps, codeLLM?: Deps['llm']): http.Server {
   const base = vercelHeaders();
   return http.createServer(async (req, res) => {
     let response: Response;
@@ -40,7 +40,8 @@ export function createServer(env: Record<string, string | undefined> = process.e
         if (route === 'health' && method === 'GET') response = handleHealth(env);
         else if (route === 'clarify' && method === 'POST') response = await handleClarify(request, env);
         else if (route === 'research' && method === 'POST') response = await handleResearch(request, env, deps);
-        else if (['health', 'clarify', 'research'].includes(route)) response = Response.json({ error: 'method not allowed' }, { status: 405 });
+        else if (route === 'code' && method === 'POST') response = await handleCode(request, env, codeLLM);
+        else if (['health', 'clarify', 'research', 'code'].includes(route)) response = Response.json({ error: 'method not allowed' }, { status: 405 });
         else response = Response.json({ error: 'not found' }, { status: 404 });
       } else {
         const rel = url.pathname === '/' ? '/index.html' : url.pathname;
@@ -82,7 +83,7 @@ export async function start(argv: string[] = process.argv.slice(2), baseEnv: Nod
   const wanted = Number(argValue(argv, '--port') ?? env.PORT ?? 3000);
   const server = createServer(env, deps);
   const port = await listen(server, Number.isFinite(wanted) ? wanted : 3000, '127.0.0.1');   // loopback only: not exposed to your network
-  const url = `http://localhost:${port}`;
+  const url = `http://127.0.0.1:${port}`;
   if (argv.includes('--open')) {
     const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
     exec(cmd, () => { /* if no browser is available, the printed URL still works */ });

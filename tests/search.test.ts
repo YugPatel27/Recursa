@@ -43,8 +43,9 @@ test('rewriteQuery strips operators, quotes and noise', () => {
   assert.equal(rewriteQuery('"what is the best vector database" site:example.org'), 'best vector database');
 });
 
-test('makeLLM defaults to none (free, no setup) and validates paid-style config', () => {
+test('makeLLM defaults to none (free, no setup) and requires free-tagged hosted models', () => {
   assert.equal(makeLLM({}), null);
-  assert.throws(() => makeLLM({ LLM_PROVIDER: 'openai' }), /needs LLM_BASE_URL/);
+  assert.throws(() => makeLLM({ LLM_PROVIDER: 'openrouter' }), /needs OPENROUTER_API_KEY/);
+  assert.throws(() => makeLLM({ LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'test', LLM_MODEL: 'paid/model' }), /ending in :free/);
   assert.match(makeLLM({ LLM_PROVIDER: 'ollama' })!.name, /ollama/);
 });
