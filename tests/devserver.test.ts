@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { start } from '../src/server';
 import { loadEnvFiles, parseEnv } from '../src/loadenv';
+import { defaultContract } from '../src/contract';
 
 test('parseEnv handles comments, quotes, export, inline comments and blanks', () => {
   assert.deepEqual(parseEnv('# c\n\nA=1\nexport B="two words"\nC=\'x\'\nD=val # note\nbad line\nE=\n'), { A: '1', B: 'two words', C: 'x', D: 'val', E: '' });
@@ -26,7 +27,6 @@ test('npm run dev:offline: starts on loopback, reports offline mode, and answers
     assert.equal((r.server.address() as net.AddressInfo).address, '127.0.0.1', 'dev server must not listen on the network');
     const clar: any = await (await fetch(`${r.url}/api/clarify`, { method: 'POST', body: JSON.stringify({ question: 'vector databases for RAG' }) })).json();
     assert.ok(clar.questions.length > 0);
-    const { defaultContract } = await import('../src/contract');
     const res: any = await (await fetch(`${r.url}/api/research`, { method: 'POST', body: JSON.stringify({ contract: defaultContract('vector databases for RAG') }) })).json();
     assert.ok(res.findings.length >= 3 && res.verification.ok, 'offline demo should produce a verified report');
     assert.ok(res.events.some((e: any) => e.kind === 'sources_fallback'), 'default sources are transparently mapped to the offline corpus');
