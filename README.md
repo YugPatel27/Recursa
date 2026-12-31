@@ -26,13 +26,16 @@ npm run dev:offline    # offline research demo; code requests need a configured 
 | `npm test` | 100 offline tests (unit, integrity/fuzz, repetition, load, deploy-readiness, frontend E2E) |
 | `npm run backtest` | Replays labeled cases as of historical dates, compares ranking formulas, gates regressions |
 | `npm run load -- --requests 300 --concurrency 30` | HTTP load test (or `--url https://your-app.vercel.app`) |
-| `npm run snapshot -- "question"` | Records live results so you can label them and backtest on **real** data |
+| `npm run snapshot -- "question"` | Records live results with per-provider success, duplicate, and failure diagnostics so you can label them and backtest on **real** data |
 | `npm run research -- "question"` | Interactive terminal mode |
 
-## Build and review in the browser
+## Build, debug, test, explain, and review in the browser
 
-- **Build:** describe a feature, optionally paste relevant project files or an error, and get file-by-file code, setup steps, and focused tests.
-- **Review:** paste a code snippet and get prioritized actionable findings with fixes.
+- **Build:** describe a feature, optionally paste relevant project files, and get file-by-file code, setup steps, and focused tests.
+- **Debug:** describe the expected and actual behavior, optionally include an error or relevant code, and get an evidence-based diagnosis and verification steps.
+- **Tests:** describe the behavior to cover, optionally include implementation or existing tests, and get focused tests that follow the project's conventions.
+- **Explain:** paste code to get a grounded explanation of its flow and edge cases; optionally specify what to focus on.
+- **Review:** paste code for prioritized, actionable correctness, reliability, and security findings.
 - No multi-step interview or project upload. You choose what context to share; responses never claim to edit files or run tests.
 - **Free model setup:** local Ollama is the default (`qwen2.5-coder:7b`). For a hosted free model, configure OpenRouter and select a model ID ending in `:free`. The server rejects other model IDs and uses a fixed OpenRouter URL.
 - Project code sent to Ollama stays local. A hosted provider receives submitted code; remove secrets and private data first.

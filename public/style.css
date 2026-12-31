@@ -138,8 +138,8 @@ h2 { margin: 5px 0 0; font-size: 20px; font-weight: 680; letter-spacing: -.55px;
 
 .modes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
   margin: 23px 0 21px;
 }
 
@@ -175,9 +175,12 @@ button { cursor: pointer; }
 }
 
 .review-icon { background: #eeeafa; color: #7060a5; font-size: 22px; }
+.debug-icon { background: #fff2e5; color: #a15c20; font-size: 21px; }
+.test-icon { background: #e8f3f3; color: #327b73; font-size: 15px; }
+.explain-icon { background: #f2edf8; color: #765895; font-size: 17px; font-weight: 700; }
 .mode-copy { min-width: 0; display: grid; gap: 1px; }
 .mode-copy strong { font-size: 13px; font-weight: 730; }
-.mode-copy small { color: var(--muted); font-size: 11px; }
+.mode-copy small { color: var(--muted); font-size: 10px; }
 
 label { display: block; margin: 0 0 7px; font-size: 13px; font-weight: 700; }
 .optional { color: #8d9991; font-size: 11px; font-weight: 500; }
@@ -375,7 +378,7 @@ footer span:first-child { font-weight: 750; letter-spacing: 1px; }
   .editor { padding: 19px 15px 15px; border-radius: 15px; }
   .section-heading h2 { max-width: 225px; font-size: 18px; }
   .no-interview { padding: 5px 7px; font-size: 9px; }
-  .modes { gap: 7px; margin: 19px 0; }
+  .modes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 19px 0; }
   .mode-button { min-height: 60px; gap: 8px; padding: 8px; }
   .mode-icon { width: 30px; height: 30px; }
   .mode-copy strong { font-size: 12px; }

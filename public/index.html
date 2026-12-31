@@ -33,14 +33,26 @@
           <span class="no-interview">No lengthy setup</span>
         </div>
 
-        <nav class="modes" aria-label="Assistant mode">
+        <nav class="modes" aria-label="AI workflow">
           <button type="button" class="mode-button" data-mode="build" aria-pressed="true">
             <span class="mode-icon build-icon" aria-hidden="true">✦</span>
-            <span class="mode-copy"><strong>Build</strong><small>Make something new</small></span>
+            <span class="mode-copy"><strong>Build</strong><small>Plan a feature</small></span>
+          </button>
+          <button type="button" class="mode-button" data-mode="debug" aria-pressed="false">
+            <span class="mode-icon debug-icon" aria-hidden="true">⌁</span>
+            <span class="mode-copy"><strong>Debug</strong><small>Find the cause</small></span>
+          </button>
+          <button type="button" class="mode-button" data-mode="test" aria-pressed="false">
+            <span class="mode-icon test-icon" aria-hidden="true">✓</span>
+            <span class="mode-copy"><strong>Tests</strong><small>Cover behavior</small></span>
+          </button>
+          <button type="button" class="mode-button" data-mode="explain" aria-pressed="false">
+            <span class="mode-icon explain-icon" aria-hidden="true">?</span>
+            <span class="mode-copy"><strong>Explain</strong><small>Understand code</small></span>
           </button>
           <button type="button" class="mode-button" data-mode="review" aria-pressed="false">
             <span class="mode-icon review-icon" aria-hidden="true">⌕</span>
-            <span class="mode-copy"><strong>Review</strong><small>Improve what you have</small></span>
+            <span class="mode-copy"><strong>Review</strong><small>Find improvements</small></span>
           </button>
         </nav>
 

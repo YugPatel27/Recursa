@@ -64,10 +64,41 @@ test('snapshot recorder + fixture loader: record live-shaped results, label them
   const mock = new MockSearch(CASES[0].docs);
   const snap = await recordSnapshot('widget framework release', [mock], Date.parse('2026-01-01'));
   assert.ok(snap.docs.length > 0 && snap.docs.every(d => d.rel === null)); assert.equal(snap.asOf, '2026-01-01');
+  assert.deepEqual(snap.providerResults, [{
+    provider: 'mock', status: 'ok', results: CASES[0].docs.length,
+    added: new Set(CASES[0].docs.map(doc => doc.url)).size,
+    duplicates: CASES[0].docs.length - new Set(CASES[0].docs.map(doc => doc.url)).size,
+  }]);
   const dir = mkdtempSync(path.join(os.tmpdir(), 'fx-'));
   assert.equal(loadFixtureCases(dir).length, 0);
   writeFileSync(path.join(dir, 'unlabeled.json'), JSON.stringify(snap)); assert.equal(loadFixtureCases(dir).length, 0, 'unlabeled snapshots must be ignored');
   writeFileSync(path.join(dir, 'labeled.json'), JSON.stringify({ ...snap, facts: [], docs: snap.docs.map((d, i) => ({ ...d, rel: i === 0 ? 3 : 0 })) }));
   const loaded = loadFixtureCases(dir); assert.equal(loaded.length, 1); assert.equal(loaded[0].docs[0].rel, 3);
   assert.ok(allCases().length >= CASES.length);
+});
+
+test('snapshot preserves healthy provider results and reports individual provider failures', async () => {
+  const docs = CASES[0].docs.slice(0, 1);
+  const snapshot = await recordSnapshot('live provider diagnostics', [
+    { name: 'healthy', search: async () => docs },
+    { name: 'unavailable', search: async () => { throw new Error('HTTP 503 from example.org'); } },
+    { name: 'duplicate', search: async () => docs },
+  ]);
+  assert.deepEqual(snapshot.providerResults, [
+    { provider: 'healthy', status: 'ok', results: 1, added: 1, duplicates: 0 },
+    { provider: 'unavailable', status: 'error', results: 0, added: 0, duplicates: 0, error: 'HTTP 503 from example.org' },
+    { provider: 'duplicate', status: 'ok', results: 1, added: 0, duplicates: 1 },
+  ]);
+  assert.equal(snapshot.docs.length, 1);
+  assert.equal(snapshot.docs[0].rel, null);
+});
+
+test('snapshot reports an all-provider outage without manufacturing empty results', async () => {
+  const snapshot = await recordSnapshot('all providers unavailable', [
+    { name: 'down-1', search: async () => { throw new Error('network timeout'); } },
+    { name: 'down-2', search: async () => { throw new Error('HTTP 503'); } },
+  ]);
+  assert.equal(snapshot.docs.length, 0);
+  assert.ok(snapshot.providerResults.every(result => result.status === 'error'));
+  assert.deepEqual(snapshot.providerResults.map(result => result.error), ['network timeout', 'HTTP 503']);
 });

@@ -66,6 +66,31 @@ test('review mode requires pasted code and sends it for focused review', async (
   } finally { t.close(); }
 });
 
+test('debug and explain workflows send their selected mode and relevant project context', async () => {
+  const t = await boot();
+  try {
+    const prompt = t.document.getElementById('prompt') as HTMLTextAreaElement;
+    const context = t.document.getElementById('context') as HTMLTextAreaElement;
+    t.click(t.document.querySelector('[data-mode=debug]'));
+    prompt.value = 'The endpoint returns 500';
+    context.value = 'app.get("/items", handler);';
+    t.click(t.document.getElementById('go'));
+    await t.waitFor(() => !(t.document.getElementById('result') as HTMLElement).hidden, 'debug result');
+    assert.match(t.prompts[0], /careful debugging partner/);
+    assert.match(t.prompts[0], /app\.get\("\/items", handler\)/);
+    assert.match(t.document.getElementById('result-title')!.textContent!, /Debugging guide/);
+
+    t.click(t.document.querySelector('[data-mode=explain]'));
+    prompt.value = '';
+    (t.document.getElementById('code') as HTMLTextAreaElement).value = 'const answer = 42;';
+    t.click(t.document.getElementById('go'));
+    await t.waitFor(() => !(t.document.getElementById('result') as HTMLElement).hidden, 'explanation result');
+    assert.match(t.prompts[1], /code educator/);
+    assert.match(t.prompts[1], /const answer = 42/);
+    assert.match(t.document.getElementById('result-title')!.textContent!, /Code explanation/);
+  } finally { t.close(); }
+});
+
 test('user-provided model output is rendered as escaped Markdown, not active HTML', async () => {
   const t = await boot();
   try {

@@ -16,12 +16,22 @@ test('build and review prompts match their different jobs', () => {
   const review = codePrompt('review', 'Check this', 'const x = 1;');
   assert.match(review, /ordered by severity/);
   assert.match(review, /const x = 1/);
+  assert.match(codePrompt('debug', 'The route returns 500', 'app.get("/items", handler);'), /root cause/);
+  assert.match(codePrompt('test', 'Cover empty input', 'function parse(input) {}'), /focused tests/);
+  assert.match(codePrompt('explain', '', 'const answer = 42;'), /Explain this code clearly/);
 });
 
 test('code request validation rejects missing text, missing review code, and oversized inputs', () => {
   assert.equal(validateCodeRequest({ mode: 'build', prompt: ' ' }).ok, false);
+  assert.equal(validateCodeRequest({ mode: 'debug', prompt: ' ' }).ok, false);
+  assert.equal(validateCodeRequest({ mode: 'test', prompt: ' ' }).ok, false);
   assert.match(validateCodeRequest({ mode: 'review', prompt: '', code: '' }).ok ? '' :
     (validateCodeRequest({ mode: 'review', prompt: '', code: '' }) as { error: string }).error, /paste code/);
+  assert.match(validateCodeRequest({ mode: 'explain', prompt: '', code: '' }).ok ? '' :
+    (validateCodeRequest({ mode: 'explain', prompt: '', code: '' }) as { error: string }).error, /paste code to explain/);
+  assert.deepEqual(validateCodeRequest({ mode: 'explain', prompt: '', code: 'const answer = 42;' }), {
+    ok: true, mode: 'explain', prompt: '', code: 'const answer = 42;',
+  });
   assert.equal(validateCodeRequest({ mode: 'build', prompt: 'x'.repeat(8001) }).ok, false);
   assert.equal(validateCodeRequest({ mode: 'review', prompt: '', code: 'x'.repeat(10001) }).ok, false);
 });
@@ -60,6 +70,11 @@ test('code endpoint validates requests, requires configuration, and surfaces mod
   assert.equal(result.status, 200);
   const json = await result.json() as { mode: string; model: string; output: string };
   assert.deepEqual(json, { mode: 'build', model: 'test-model', output: 'Use a button element.' });
+  const debug = await handleCode(request({ mode: 'debug', prompt: 'Fix a broken route' }), {}, {
+    name: 'test-model', complete: async prompt => prompt.includes('careful debugging partner') ? 'Check the route handler.' : '',
+  });
+  assert.equal(debug.status, 200);
+  assert.equal((await debug.json() as { mode: string }).mode, 'debug');
 });
 
 test('code endpoint gives actionable setup guidance when Ollama is unavailable', async () => {
